@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { useSearchParams } from "next/navigation";
 import { memo, useEffect, useMemo, useRef, type RefObject } from "react";
 import { Print, type PrintHandle, type Texture } from "riso-ink";
 import {
@@ -15,12 +14,12 @@ import {
     type TLDrawShape,
 } from "tldraw";
 import { printFrame, type PrintFrame } from "@/lib/riso/frame";
-import { inksFromQuery } from "@/lib/riso/themes";
+import { roomTheme } from "@/lib/riso/themes";
 import { enlarged } from "@/lib/riso/looks";
 import { ShapeMasks } from "@/lib/riso/masks";
 import { isInked, isPrinting, markInkReady, pagePeople } from "@/lib/riso/people";
 import { drawPlate, sameShapes, shapesBy } from "@/lib/riso/plate";
-import { strokePath } from "@/lib/riso/strokes";
+import { drawnStroke, type Stroke } from "@/lib/riso/strokes";
 
 const REST_MS = 200;
 
@@ -29,7 +28,7 @@ type Shared = {
     beforePrint: () => void;
     afterPrint: () => void;
     masks: ShapeMasks;
-    strokes: { get(id: string): Path2D | undefined };
+    strokes: { get(id: string): Stroke | undefined };
 };
 
 function Plate({
@@ -109,8 +108,8 @@ function Plate({
 
 const Plates = memo(function Plates({ shared, texture }: { shared: Shared; texture: Texture }) {
     const print = useRef<PrintHandle>(null);
-    const query = useSearchParams();
-    const inks = inksFromQuery(query.get("inks"));
+    const editor = useEditor();
+    const inks = useValue("inks", () => roomTheme(editor.store).inks, [editor]);
     const zoom = useValue("print zoom", () => shared.frame.get().zoom, [shared]);
     const drawn = useMemo(() => enlarged(texture, zoom), [texture, zoom]);
     return (
@@ -121,7 +120,7 @@ const Plates = memo(function Plates({ shared, texture }: { shared: Shared; textu
             onPrint={shared.afterPrint}
             className="absolute inset-0"
         >
-            {inks.map(({ hex }, slot) => (
+            {inks.map((hex, slot) => (
                 <Plate key={slot} slot={slot} hex={hex} print={print} shared={shared} />
             ))}
         </Print>
@@ -161,9 +160,9 @@ export function PrintLayer({ texture }: { texture: Texture }) {
                 if (layer.current) position(layer.current, editor, placed.get());
             },
             masks: new ShapeMasks(editor),
-            strokes: editor.store.createComputedCache<Path2D, TLDrawShape>(
+            strokes: editor.store.createComputedCache<Stroke, TLDrawShape>(
                 "riso stroke",
-                (shape) => strokePath(editor, shape),
+                (shape) => drawnStroke(editor, shape),
                 { areRecordsEqual: (a, b) => a.props === b.props },
             ),
         };
@@ -181,8 +180,8 @@ export function PrintLayer({ texture }: { texture: Texture }) {
         <div
             ref={layer}
             className={clsx(
-                "pointer-events-none absolute top-0 left-0 origin-top-left mix-blend-multiply transition-[opacity,visibility] duration-200",
-                !inked && "invisible opacity-0",
+                "pointer-events-none absolute top-0 left-0 origin-top-left mix-blend-multiply transition-[opacity,visibility] duration-50",
+                !inked && "invisible opacity-0 delay-100",
             )}
         >
             <Plates shared={shared} texture={texture} />

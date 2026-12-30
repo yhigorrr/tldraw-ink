@@ -1,22 +1,8 @@
 import { TEXTURES, type Texture } from "riso-ink";
 
-export type Look = { id: string; name: string; texture: Texture };
+type Look = { id: string; name: string; texture: Texture };
 
-const LIMITS = {
-    grain: [0, 100],
-    chips: [0, 100],
-    edgeSize: [0, 100],
-    bleed: [0, 100],
-    mottle: [0, 100],
-    banding: [0, 100],
-    overprint: [0, 100],
-    spread: [0, 12],
-    scale: [0.25, 4],
-    spacing: [1, 12],
-};
-const MODES = ["fine", "soft", "screen"] as const;
-
-export const LOOKS: Look[] = [
+const LOOKS: Look[] = [
     { id: "original", name: "Original", texture: TEXTURES.poster },
     {
         id: "fine",
@@ -55,30 +41,8 @@ export const LOOKS: Look[] = [
     },
 ];
 
-export const DEFAULT_LOOK = LOOKS[3];
-
 export function lookNamed(id: string | null) {
-    return LOOKS.find((look) => look.id === id) ?? DEFAULT_LOOK;
-}
-
-export function parseStudioTexture(value: unknown): Texture | null {
-    const input = value as Record<string, unknown> | null;
-    const mode = MODES.find((name) => name === input?.mode);
-    const inRange = Object.entries(LIMITS).every(([key, [least, most]]) => {
-        const amount = input?.[key];
-        return typeof amount === "number" && amount >= least && amount <= most;
-    });
-    if (!input || !mode || !inRange) return null;
-    const amounts = Object.keys(LIMITS).map((key) => [key, input[key]]);
-    return { ...Object.fromEntries(amounts), mode } as Texture;
-}
-
-export function parseRecipe(json: string) {
-    try {
-        return parseStudioTexture((JSON.parse(json) as { texture?: unknown } | null)?.texture);
-    } catch {
-        return null;
-    }
+    return LOOKS.find((look) => look.id === id) ?? LOOKS[3];
 }
 
 export function enlarged(texture: Texture, zoom: number): Texture {

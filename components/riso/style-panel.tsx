@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useSearchParams } from "next/navigation";
 import {
     DefaultStylePanel,
     StylePanelArrowKindPicker,
@@ -23,12 +22,12 @@ import {
 } from "tldraw";
 import { isPrinting, pagePeople } from "@/lib/riso/people";
 import { SNAP } from "@/lib/riso/snap";
-import { inksFromQuery } from "@/lib/riso/themes";
+import { roomTheme } from "@/lib/riso/themes";
 import { InkShades } from "./ink-shades";
 
 function Colours() {
     const editor = useEditor();
-    const inks = inksFromQuery(useSearchParams().get("inks"));
+    const inks = useValue("inks", () => roomTheme(editor.store).inks, [editor]);
     const printing = useValue("printing", () => isPrinting(editor), [editor]);
     const people = useValue("page people", () => pagePeople(editor), [editor]);
     const me = editor.getAttributionUserId();
@@ -48,7 +47,7 @@ function Colours() {
             <AnimatePresence initial={false}>
                 {ink && (
                     <motion.div key="shades" className="absolute inset-x-0 top-0">
-                        <InkShades hex={ink.hex} />
+                        <InkShades hex={ink} />
                     </motion.div>
                 )}
             </AnimatePresence>

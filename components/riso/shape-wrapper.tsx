@@ -7,8 +7,8 @@ import { isPrintable, printsWhileEditing } from "@/lib/riso/masks";
 import { isInked, makerOf, pagePeople } from "@/lib/riso/people";
 
 const LOOKS = {
-    plain: undefined,
-    printed: "opacity-0! transition-opacity duration-200",
+    plain: "transition-opacity duration-100",
+    printed: "opacity-0! transition-opacity delay-50 duration-100",
     typing: "[-webkit-text-fill-color:transparent] **:[svg]:opacity-0",
 };
 

@@ -1,4 +1,4 @@
-import { atom, type Editor, type Geometry2d, type TLShape, type TLShapeId } from "tldraw";
+import { atom, type Box, type Editor, type Geometry2d, type TLShape, type TLShapeId } from "tldraw";
 
 export const MASK_MARGIN = 24;
 const UNPRINTED = ["image", "video", "bookmark", "embed", "frame", "group"];
@@ -6,8 +6,9 @@ const LONGEST = 4096;
 const AT_ONCE = 3;
 const BLACK = 0x1d / 255;
 
-type Mask = { canvas: HTMLCanvasElement; scale: number; order: number };
-type Entry = { geometry: Geometry2d; rotation: number; scale: number; order: number; mask?: Mask };
+type Pose = { geometry: Geometry2d; rotation: number };
+type Mask = Pose & { canvas: HTMLCanvasElement; scale: number; order: number; at: Box };
+type Entry = Pose & { scale: number; order: number; mask?: Mask };
 
 export function isPrintable(shape: TLShape) {
     return !UNPRINTED.includes(shape.type);
@@ -64,7 +65,15 @@ export class ShapeMasks {
             this.waiting.set(shape.id, next);
             this.pump();
         }
-        return entry?.mask;
+        const mask = entry?.mask;
+        if (mask?.geometry === geometry && mask.rotation === rotation)
+            return { ...mask, at: bounds };
+        return mask;
+    }
+
+    forget(id: TLShapeId) {
+        this.entries.delete(id);
+        this.waiting.delete(id);
     }
 
     private pump() {
@@ -82,7 +91,11 @@ export class ShapeMasks {
     }
 
     private async render(id: TLShapeId, entry: Entry) {
-        const opacity = this.editor.getShape(id)?.opacity ?? 1;
+        const shape = this.editor.getShape(id);
+        const at = this.editor.getShapePageBounds(id);
+        if (!shape || !at) return;
+        const geometry = this.editor.getShapeGeometry(shape);
+        const rotation = this.editor.getShapePageTransform(shape).rotation();
         const result = await this.editor.getSvgString([id], {
             scale: entry.scale,
             background: false,
@@ -95,7 +108,14 @@ export class ShapeMasks {
         await image.decode();
         const latest = this.entries.get(id);
         if (!latest || !image.naturalWidth || entry.order < (latest.mask?.order ?? 0)) return;
-        latest.mask = { canvas: inked(image, opacity), scale: entry.scale, order: entry.order };
+        latest.mask = {
+            canvas: inked(image, shape.opacity),
+            scale: entry.scale,
+            order: entry.order,
+            geometry,
+            rotation,
+            at,
+        };
         this.drawn.update((count) => count + 1);
     }
 }

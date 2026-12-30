@@ -3,7 +3,9 @@ import {
     getDisplayValues,
     getPointsFromDrawSegments,
     getStroke,
+    getStrokePoints,
     getSvgPathFromPoints,
+    getSvgPathFromStrokePoints,
     modulate,
     type DrawShapeUtil,
     type Editor,
@@ -12,16 +14,29 @@ import {
     type TLShape,
 } from "tldraw";
 
-export function isPenStroke(shape: TLShape): shape is TLDrawShape {
-    return (
-        shape.type === "draw" &&
-        (shape as TLDrawShape).props.dash === "draw" &&
-        (shape as TLDrawShape).props.fill === "none"
-    );
+export type Stroke = { path: Path2D; line?: { width: number; dash: number[] } };
+
+export function isDrawing(shape: TLShape): shape is TLDrawShape {
+    return shape.type === "draw" && (shape as TLDrawShape).props.dash !== "none";
+}
+
+export function isFilled({ props }: TLDrawShape) {
+    return props.isClosed && props.fill !== "none";
 }
 
 function freehand(shape: TLDrawShape, width: number): StrokeOptions {
     const last = shape.props.isComplete;
+    const streamline = modulate(width, [9, 16], [0.64, 0.74], true);
+    if (shape.props.dash !== "draw")
+        return {
+            size: width,
+            thinning: 0,
+            streamline,
+            smoothing: 0.62,
+            simulatePressure: false,
+            easing: EASINGS.linear,
+            last,
+        };
     return shape.props.isPen
         ? {
               size: 1 + width * 1.2,
@@ -35,7 +50,7 @@ function freehand(shape: TLDrawShape, width: number): StrokeOptions {
         : {
               size: width,
               thinning: 0.5,
-              streamline: modulate(width, [9, 16], [0.64, 0.74], true),
+              streamline,
               smoothing: 0.62,
               simulatePressure: true,
               easing: EASINGS.easeOutSine,
@@ -43,14 +58,29 @@ function freehand(shape: TLDrawShape, width: number): StrokeOptions {
           };
 }
 
-export function strokePath(editor: Editor, shape: TLDrawShape) {
+function dashes(shape: TLDrawShape, width: number) {
+    if (shape.props.dash === "dashed") return [width * 2, width * 2];
+    if (shape.props.dash === "dotted") return [0.1, width * 2];
+    return [];
+}
+
+export function drawnStroke(editor: Editor, shape: TLDrawShape): Stroke {
     const { segments, scale, scaleX, scaleY } = shape.props;
     const width =
         (getDisplayValues(editor.getShapeUtil<DrawShapeUtil>("draw"), shape).strokeWidth + 1) *
         scale;
-    const outline = getStroke(
-        getPointsFromDrawSegments(segments, scaleX, scaleY),
-        freehand(shape, width),
-    );
-    return new Path2D(getSvgPathFromPoints(outline, true));
+    const points = getPointsFromDrawSegments(segments, scaleX, scaleY);
+    const options = freehand(shape, width);
+    if (shape.props.dash === "draw")
+        return { path: new Path2D(getSvgPathFromPoints(getStroke(points, options), true)) };
+    const line = getStrokePoints(points, options);
+    if (line.length < 2) {
+        const path = new Path2D();
+        path.arc(points[0]?.x ?? 0, points[0]?.y ?? 0, (width + 1) / 2, 0, Math.PI * 2);
+        return { path };
+    }
+    return {
+        path: new Path2D(getSvgPathFromStrokePoints(line, isFilled(shape))),
+        line: { width, dash: dashes(shape, width) },
+    };
 }

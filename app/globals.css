@@ -1,17 +1,44 @@
 @import "tailwindcss";
 
-@theme inline {
-    --color-foreground: var(--tl-color-text);
+@font-face {
+    font-family: Zarathustra;
+    src: url("/fonts/zarathustra.woff2") format("woff2");
+    font-weight: 400;
+    font-display: block;
 }
 
 @theme {
+    --font-wordmark: Zarathustra, serif;
     --color-paper: #f9fafb;
     --color-canvas: #e6e6e6;
-    --color-panel: #ffffff;
-    --color-border: #e3e6ea;
-    --color-selected: #edf0f2;
-    --color-muted-foreground: #5f6670;
-    --color-action: #2f80ed;
+    --color-switch: #d8d8d8;
+    --color-switch-hover: #cecece;
+    --color-switch-press: #c4c4c4;
+    --color-free: #b4b4b4;
+    --color-mine: rgb(41, 41, 41);
+    --animate-unfold: unfold 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-fold: fold 0.14s ease-out forwards;
+
+    @keyframes unfold {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+            clip-path: inset(0 0 60% 0 round 12px);
+        }
+        to {
+            clip-path: inset(0 round 12px);
+        }
+    }
+    @keyframes fold {
+        from {
+            clip-path: inset(0 round 12px);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(-4px);
+            clip-path: inset(0 0 40% 0 round 12px);
+        }
+    }
 }
 
 /* Inset canvas */
@@ -21,7 +48,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .canvas-card {
-        transition: clip-path var(--snap);
+        transition: clip-path var(--snap) 0.07s;
     }
     .riso-controls,
     .tlui-layout__top__right,
@@ -31,17 +58,39 @@
     }
     .tlui-style-panel__wrapper,
     .tlui-main-toolbar__tools {
-        transition: box-shadow 0.2s ease-out;
+        transition: box-shadow 0.14s ease-out;
     }
     .tl-background,
     .tlui-menu-zone,
+    .riso-bar,
     .tlui-navigation-panel::before {
         transition:
-            background-color 0.2s ease-out,
-            border-color 0.2s ease-out;
+            background-color 0.14s ease-out,
+            border-color 0.14s ease-out,
+            border-radius 0.14s ease-out;
     }
 }
 
+/* Riso off */
+.tl-container:has([data-inset="false"]) .tlui-menu-zone {
+    border-bottom-right-radius: 0;
+}
+
+.riso-bar {
+    position: relative;
+    z-index: var(--tl-layer-panels);
+    margin-left: -2px;
+    border: solid var(--tl-color-background);
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: var(--tl-radius-4);
+    background-color: var(--tl-color-low);
+}
+
+.riso-controls {
+    will-change: transform;
+}
+
+/* Riso on */
 .tl-container:has([data-inset="true"]) {
     --inset: 12px;
     --tl-shadow-1: 0 1px 2px rgb(0 0 0 / 7.5%), 0 1px 3px rgb(0 0 0 / 2.7%);
@@ -58,12 +107,16 @@
     .canvas-card {
         --tl-color-background: var(--color-canvas);
         clip-path: inset(var(--inset) round calc(var(--tl-radius-3) + 8px));
+        transition-delay: 0s;
+    }
+    .tl-background {
+        transition-delay: 0.05s;
     }
     .riso-controls {
-        transform: translateY(var(--inset));
+        transform: translate(6px, calc(var(--inset) + 6px));
     }
     .tlui-layout__top__right {
-        transform: translate(calc(-1 * var(--inset)), calc(var(--inset) + 4px));
+        transform: translate(calc(-1 * var(--inset)), var(--inset));
     }
     .tlui-main-toolbar--horizontal {
         transform: translateY(calc(-1 * var(--inset)));
@@ -71,6 +124,10 @@
     .tl-watermark_SEE-LICENSE:not([data-mobile="true"]) {
         --tl-color-background: var(--color-canvas);
         transform: translate(calc(-4px - var(--inset)), calc(-4px - var(--inset)));
+    }
+    .riso-bar {
+        border-color: transparent;
+        background-color: transparent;
     }
     .tlui-menu-zone,
     .tlui-navigation-panel::before {

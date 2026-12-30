@@ -1,4 +1,4 @@
-import type { Editor, JsonValue, TLShape } from "tldraw";
+import type { Editor, JsonValue, TLPage, TLShape } from "tldraw";
 import { INK_COUNT } from "./inks";
 
 function names(value: JsonValue | undefined) {
@@ -7,8 +7,12 @@ function names(value: JsonValue | undefined) {
         : [];
 }
 
+export function peopleOn(page: TLPage) {
+    return names(page.meta.people).slice(0, INK_COUNT);
+}
+
 export function pagePeople(editor: Editor) {
-    return names(editor.getCurrentPage().meta.people).slice(0, INK_COUNT);
+    return peopleOn(editor.getCurrentPage());
 }
 
 export function hiddenPeople(editor: Editor) {

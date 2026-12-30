@@ -2,7 +2,7 @@ import type { Editor, TLShape } from "tldraw";
 import type { PrintFrame } from "./frame";
 import { MASK_MARGIN, isPrintable, printsWhileEditing, type ShapeMasks } from "./masks";
 import { makerOf } from "./people";
-import { isPenStroke } from "./strokes";
+import { isDrawing, isFilled, type Stroke } from "./strokes";
 
 const ERASING = 0.3;
 
@@ -26,7 +26,7 @@ export function drawPlate(
     ctx: CanvasRenderingContext2D,
     editor: Editor,
     masks: ShapeMasks,
-    strokes: { get(id: string): Path2D | undefined },
+    strokes: { get(id: string): Stroke | undefined },
     shapes: TLShape[],
     frame: PrintFrame,
     density: number,
@@ -48,7 +48,8 @@ export function drawPlate(
         ctx.globalCompositeOperation = shade < 1 ? "lighter" : "source-over";
         draw();
     };
-    ctx.fillStyle = "#f00";
+    ctx.fillStyle = ctx.strokeStyle = "#f00";
+    ctx.lineCap = "round";
     for (const shape of shapes.toSorted((a, b) => shadeOf(a) - shadeOf(b))) {
         if (editor.isShapeHidden(shape)) continue;
         if (shape.id === editing && !printsWhileEditing(shape)) continue;
@@ -61,8 +62,12 @@ export function drawPlate(
             bounds.y > frame.y + frame.h
         )
             continue;
-        if (isPenStroke(shape)) {
-            const path = strokes.get(shape.id);
+        const flat = isDrawing(shape) && !isFilled(shape);
+        if (flat) masks.forget(shape.id);
+        const mask = flat ? undefined : masks.get(shape, sharpness);
+        const stroke = !mask && isDrawing(shape) ? strokes.get(shape.id) : undefined;
+        if (stroke) {
+            const { path, line } = stroke;
             const m = editor.getShapePageTransform(shape);
             ctx.setTransform(
                 k * m.a,
@@ -72,17 +77,20 @@ export function drawPlate(
                 k * (m.e - frame.x),
                 k * (m.f - frame.y),
             );
-            if (path) inkOnce(shadeOf(shape), () => ctx.fill(path));
+            if (line) {
+                ctx.lineWidth = line.width;
+                ctx.setLineDash(line.dash);
+            }
+            inkOnce(shadeOf(shape), () => (line ? ctx.stroke(path) : ctx.fill(path)));
             continue;
         }
-        const mask = masks.get(shape, sharpness);
         if (!mask) continue;
         ctx.setTransform(k, 0, 0, k, -frame.x * k, -frame.y * k);
         inkOnce(shadeOf(shape), () =>
             ctx.drawImage(
                 mask.canvas,
-                bounds.x - MASK_MARGIN,
-                bounds.y - MASK_MARGIN,
+                mask.at.x - MASK_MARGIN,
+                mask.at.y - MASK_MARGIN,
                 mask.canvas.width / mask.scale,
                 mask.canvas.height / mask.scale,
             ),
