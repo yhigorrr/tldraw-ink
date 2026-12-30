@@ -31,8 +31,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       riso-ink:
-        specifier: github:yhigorrr/riso-ink#6f8e96fd893b563b8416035681155ce23bf96fdc
-        version: https://codeload.github.com/yhigorrr/riso-ink/tar.gz/6f8e96fd893b563b8416035681155ce23bf96fdc(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: github:yhigorrr/riso-ink#f3bedea065cda684b5a1767b107b3541b8891be8
+        version: https://codeload.github.com/yhigorrr/riso-ink/tar.gz/f3bedea065cda684b5a1767b107b3541b8891be8(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tldraw:
         specifier: ^5.7.0
         version: 5.7.0(@floating-ui/dom@1.8.1)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2951,8 +2951,8 @@ packages:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
 
-  riso-ink@https://codeload.github.com/yhigorrr/riso-ink/tar.gz/6f8e96fd893b563b8416035681155ce23bf96fdc:
-    resolution: {gitHosted: true, integrity: sha512-fVY/XP1RTHh0GS/Di+1wT9uO3kGKZT3PrfBu1aNlU6WeJAOYrhmnR4SKYiHLsJ5F7Bfia/vUG95H6lvcYimZrQ==, tarball: https://codeload.github.com/yhigorrr/riso-ink/tar.gz/6f8e96fd893b563b8416035681155ce23bf96fdc}
+  riso-ink@https://codeload.github.com/yhigorrr/riso-ink/tar.gz/f3bedea065cda684b5a1767b107b3541b8891be8:
+    resolution: {gitHosted: true, integrity: sha512-XSwXnblMS3uCkm6067vbnzIr6qvXXtQ4NmJVuZbMrPCYAuWJGg1I/4sihu7Fmb/jMaVrJduENmAmke0V/Mjq6A==, tarball: https://codeload.github.com/yhigorrr/riso-ink/tar.gz/f3bedea065cda684b5a1767b107b3541b8891be8}
     version: 0.1.0
     peerDependencies:
       react: '>=19'
@@ -6398,7 +6398,7 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  riso-ink@https://codeload.github.com/yhigorrr/riso-ink/tar.gz/6f8e96fd893b563b8416035681155ce23bf96fdc(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  riso-ink@https://codeload.github.com/yhigorrr/riso-ink/tar.gz/f3bedea065cda684b5a1767b107b3541b8891be8(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
