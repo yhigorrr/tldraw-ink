@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme inline {
+    --color-foreground: var(--tl-color-text);
+}
+
+@theme {
+    --color-paper: #f9fafb;
+    --color-panel: #ffffff;
+    --color-border: #e3e6ea;
+    --color-selected: #edf0f2;
+    --color-muted-foreground: #5f6670;
+    --color-action: #2f80ed;
+}
+
+/* Inset canvas */
+.canvas-card {
+    clip-path: inset(0px round 0px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .canvas-card {
+        transition: clip-path var(--snap);
+    }
+    .riso-controls,
+    .tlui-layout__top__right,
+    .tlui-main-toolbar--horizontal {
+        transition: transform var(--snap);
+    }
+    .tlui-style-panel__wrapper,
+    .tlui-main-toolbar__tools {
+        transition: box-shadow 0.2s ease-out;
+    }
+    .tl-background,
+    .tlui-menu-zone,
+    .tlui-navigation-panel::before {
+        transition:
+            background-color 0.2s ease-out,
+            border-color 0.2s ease-out;
+    }
+}
+
+.tl-container:has([data-inset="true"]) {
+    --inset: 12px;
+    --tl-shadow-1: 0 1px 2px rgb(0 0 0 / 12.5%), 0 1px 3px rgb(0 0 0 / 4.5%);
+    --tl-shadow-2:
+        0 0 2px rgb(0 0 0 / 8%), 0 2px 3px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 5%),
+        inset 0 0 0 1px var(--tl-color-panel-contrast);
+    --tl-shadow-3:
+        0 1px 2px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 7%),
+        inset 0 0 0 1px var(--tl-color-panel-contrast);
+    --tl-shadow-4:
+        0 0 3px rgb(0 0 0 / 9.5%), 0 5px 4px rgb(0 0 0 / 8%), 0 2px 16px rgb(0 0 0 / 3%),
+        inset 0 0 0 1px var(--tl-color-panel-contrast);
+
+    .canvas-card {
+        --tl-color-background: var(--canvas);
+        clip-path: inset(var(--inset) round calc(var(--tl-radius-3) + 8px));
+    }
+    .riso-controls {
+        transform: translateY(var(--inset));
+    }
+    .tlui-layout__top__right {
+        transform: translate(calc(-1 * var(--inset)), calc(var(--inset) + 4px));
+    }
+    .tlui-main-toolbar--horizontal {
+        transform: translateY(calc(-1 * var(--inset)));
+    }
+    .tlui-menu-zone,
+    .tlui-navigation-panel {
+        --tl-color-text: oklch(from var(--background) clamp(0.15, (0.6 - l) * 1000, 1) 0 0);
+        --tl-color-text-0: var(--tl-color-text);
+        --tl-color-text-1: var(--tl-color-text);
+        --tl-color-text-3: var(--tl-color-text);
+        --tl-color-text-disabled: oklch(from var(--tl-color-text) l 0 0 / 45%);
+    }
+    .tlui-menu-zone,
+    .tlui-navigation-panel::before {
+        border-color: transparent;
+        background-color: var(--background);
+    }
+}
