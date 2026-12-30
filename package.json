@@ -20,7 +20,7 @@
         "next": "^16.5.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "riso-ink": "file:../../02-cooking/riso-ink",
+        "riso-ink": "github:yhigorrr/riso-ink#6f8e96fd893b563b8416035681155ce23bf96fdc",
         "tldraw": "^5.7.0",
         "zustand": "^5.1.1"
     },

@@ -18,7 +18,7 @@ import { printFrame, type PrintFrame } from "@/lib/riso/frame";
 import { inksFromQuery } from "@/lib/riso/themes";
 import { enlarged } from "@/lib/riso/looks";
 import { ShapeMasks } from "@/lib/riso/masks";
-import { isPrinting, pagePeople } from "@/lib/riso/people";
+import { isInked, isPrinting, markInkReady, pagePeople } from "@/lib/riso/people";
 import { drawPlate, sameShapes, shapesBy } from "@/lib/riso/plate";
 import { strokePath } from "@/lib/riso/strokes";
 
@@ -156,6 +156,7 @@ export function PrintLayer({ texture }: { texture: Texture }) {
             },
             afterPrint: () => {
                 waiting.current = false;
+                markInkReady(editor);
                 placed.set(frame.get());
                 if (layer.current) position(layer.current, editor, placed.get());
             },
@@ -167,7 +168,7 @@ export function PrintLayer({ texture }: { texture: Texture }) {
             ),
         };
     }, [editor]);
-    const printing = useValue("printing", () => isPrinting(editor), [editor]);
+    const inked = useValue("inked", () => isInked(editor), [editor]);
     useQuickReactor(
         "position print",
         () => {
@@ -181,7 +182,7 @@ export function PrintLayer({ texture }: { texture: Texture }) {
             ref={layer}
             className={clsx(
                 "pointer-events-none absolute top-0 left-0 origin-top-left mix-blend-multiply transition-[opacity,visibility] duration-200",
-                !printing && "invisible opacity-0",
+                !inked && "invisible opacity-0",
             )}
         >
             <Plates shared={shared} texture={texture} />

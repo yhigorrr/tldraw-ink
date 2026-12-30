@@ -4,7 +4,7 @@ import clsx from "clsx";
 import type { Ref } from "react";
 import { DefaultShapeWrapper, useEditor, useValue, type TLShapeWrapperProps } from "tldraw";
 import { isPrintable, printsWhileEditing } from "@/lib/riso/masks";
-import { isPrinting, makerOf, pagePeople } from "@/lib/riso/people";
+import { isInked, makerOf, pagePeople } from "@/lib/riso/people";
 
 const LOOKS = {
     plain: undefined,
@@ -24,7 +24,7 @@ export function ShapeWrapper({
         (): keyof typeof LOOKS => {
             const maker = makerOf(shape);
             const inked = maker !== null && pagePeople(editor).includes(maker);
-            if (!isPrinting(editor) || !isPrintable(shape) || !inked) return "plain";
+            if (!isInked(editor) || !isPrintable(shape) || !inked) return "plain";
             if (editor.getEditingShapeId() !== shape.id) return "printed";
             return printsWhileEditing(shape) ? "typing" : "plain";
         },

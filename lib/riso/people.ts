@@ -31,6 +31,15 @@ export function isPrinting(editor: Editor) {
     return editor.getInstanceState().meta.plain !== true;
 }
 
+export function isInked(editor: Editor) {
+    return isPrinting(editor) && editor.getInstanceState().meta.inkReady === true;
+}
+
+export function markInkReady(editor: Editor) {
+    const { meta } = editor.getInstanceState();
+    if (!meta.inkReady) editor.updateInstanceState({ meta: { ...meta, inkReady: true } });
+}
+
 export function togglePrinting(editor: Editor) {
     editor.updateInstanceState({
         meta: { ...editor.getInstanceState().meta, plain: isPrinting(editor) },
