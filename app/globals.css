@@ -6,6 +6,7 @@
 
 @theme {
     --color-paper: #f9fafb;
+    --color-canvas: #e6e6e6;
     --color-panel: #ffffff;
     --color-border: #e3e6ea;
     --color-selected: #edf0f2;
@@ -55,7 +56,7 @@
         inset 0 0 0 1px var(--tl-color-panel-contrast);
 
     .canvas-card {
-        --tl-color-background: var(--canvas);
+        --tl-color-background: var(--color-canvas);
         clip-path: inset(var(--inset) round calc(var(--tl-radius-3) + 8px));
     }
     .riso-controls {
@@ -68,20 +69,12 @@
         transform: translateY(calc(-1 * var(--inset)));
     }
     .tl-watermark_SEE-LICENSE:not([data-mobile="true"]) {
-        --tl-color-background: var(--canvas);
+        --tl-color-background: var(--color-canvas);
         transform: translate(calc(-4px - var(--inset)), calc(-4px - var(--inset)));
-    }
-    .tlui-menu-zone,
-    .tlui-navigation-panel {
-        --tl-color-text: oklch(from var(--background) clamp(0.15, (0.6 - l) * 1000, 1) 0 0);
-        --tl-color-text-0: var(--tl-color-text);
-        --tl-color-text-1: var(--tl-color-text);
-        --tl-color-text-3: var(--tl-color-text);
-        --tl-color-text-disabled: oklch(from var(--tl-color-text) l 0 0 / 45%);
     }
     .tlui-menu-zone,
     .tlui-navigation-panel::before {
         border-color: transparent;
-        background-color: var(--background);
+        background-color: var(--color-paper);
     }
 }

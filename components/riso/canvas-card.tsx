@@ -10,7 +10,7 @@ export function CanvasCard(props: TLCanvasComponentProps) {
     const inset = useValue("inset", () => isPrinting(editor), [editor]);
     const print = useContext(PrintSlot);
     return (
-        <div data-inset={inset} className="absolute inset-0 bg-(--background)">
+        <div data-inset={inset} className="absolute inset-0 bg-paper">
             <div className="canvas-card absolute inset-0">
                 <DefaultCanvas {...props} />
                 {print}

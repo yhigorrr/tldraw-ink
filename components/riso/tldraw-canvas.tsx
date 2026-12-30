@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncDemo } from "@tldraw/sync";
-import { useMemo, useState, type ReactNode } from "react";
+import { spring } from "motion/react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
     Tldraw,
     UserRecordType,
@@ -16,7 +17,7 @@ import {
 import "tldraw/tldraw.css";
 import { joinPage, makerOf, shapeVisibility } from "@/lib/riso/people";
 import { PrintSlot } from "@/lib/riso/print-slot";
-import { CanvasStyles } from "./canvas-styles";
+import { SNAP } from "@/lib/riso/snap";
 import { CanvasCard } from "./canvas-card";
 import { PeopleRow } from "./people-row";
 import { RisoMenu } from "./riso-menu";
@@ -31,6 +32,9 @@ const COMPONENTS = {
     StylePanel,
 };
 const BROWSER_USER = "tldraw-ink-user";
+const SNAP_STYLE = {
+    "--snap": spring({ ...SNAP, keyframes: [0, 1] }).toString(),
+} as CSSProperties;
 
 function browserUser() {
     const id = localStorage.getItem(BROWSER_USER) ?? uniqueId();
@@ -69,7 +73,7 @@ export function TldrawCanvas({ room, children }: { room: string; children: React
     const user = useTldrawCurrentUser({ userPreferences: { id } });
     return (
         <PrintSlot value={children}>
-            <CanvasStyles>
+            <div className="size-full" style={SNAP_STYLE}>
                 <Tldraw
                     store={store}
                     user={user}
@@ -77,7 +81,7 @@ export function TldrawCanvas({ room, children }: { room: string; children: React
                     getShapeVisibility={shapeVisibility}
                     onMount={openCanvas}
                 />
-            </CanvasStyles>
+            </div>
         </PrintSlot>
     );
 }
