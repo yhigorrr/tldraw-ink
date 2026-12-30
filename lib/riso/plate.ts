@@ -37,8 +37,19 @@ export function drawPlate(
     const sharpness = sharpnessFor(frame.zoom, density);
     const erasing = new Set(editor.getErasingShapeIds());
     const editing = editor.getEditingShapeId();
+    const shadeOf = (shape: TLShape) => (erasing.has(shape.id) ? ERASING : shape.opacity);
+    const inkOnce = (shade: number, draw: () => void) => {
+        if (shade < 1) {
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "destination-out";
+            draw();
+        }
+        ctx.globalAlpha = shade;
+        ctx.globalCompositeOperation = shade < 1 ? "lighter" : "source-over";
+        draw();
+    };
     ctx.fillStyle = "#f00";
-    for (const shape of shapes) {
+    for (const shape of shapes.toSorted((a, b) => shadeOf(a) - shadeOf(b))) {
         if (editor.isShapeHidden(shape)) continue;
         if (shape.id === editing && !printsWhileEditing(shape)) continue;
         const bounds = editor.getShapePageBounds(shape);
@@ -50,7 +61,6 @@ export function drawPlate(
             bounds.y > frame.y + frame.h
         )
             continue;
-        ctx.globalAlpha = erasing.has(shape.id) ? ERASING : shape.opacity;
         if (isPenStroke(shape)) {
             const path = strokes.get(shape.id);
             const m = editor.getShapePageTransform(shape);
@@ -62,18 +72,20 @@ export function drawPlate(
                 k * (m.e - frame.x),
                 k * (m.f - frame.y),
             );
-            if (path) ctx.fill(path);
+            if (path) inkOnce(shadeOf(shape), () => ctx.fill(path));
             continue;
         }
         const mask = masks.get(shape, sharpness);
         if (!mask) continue;
         ctx.setTransform(k, 0, 0, k, -frame.x * k, -frame.y * k);
-        ctx.drawImage(
-            mask.canvas,
-            bounds.x - MASK_MARGIN,
-            bounds.y - MASK_MARGIN,
-            mask.canvas.width / mask.scale,
-            mask.canvas.height / mask.scale,
+        inkOnce(shadeOf(shape), () =>
+            ctx.drawImage(
+                mask.canvas,
+                bounds.x - MASK_MARGIN,
+                bounds.y - MASK_MARGIN,
+                mask.canvas.width / mask.scale,
+                mask.canvas.height / mask.scale,
+            ),
         );
     }
 }

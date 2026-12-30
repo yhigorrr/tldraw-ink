@@ -20,7 +20,7 @@
         "next": "^16.5.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "riso-ink": "github:yhigorrr/riso-ink#f3bedea065cda684b5a1767b107b3541b8891be8",
+        "riso-ink": "github:yhigorrr/riso-ink#e5ba5ffa0e61521c004f9738ac9559c94a90a4db",
         "tldraw": "^5.7.0",
         "zustand": "^5.1.1"
     },

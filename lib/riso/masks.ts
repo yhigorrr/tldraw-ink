@@ -4,6 +4,7 @@ export const MASK_MARGIN = 24;
 const UNPRINTED = ["image", "video", "bookmark", "embed", "frame", "group"];
 const LONGEST = 4096;
 const AT_ONCE = 3;
+const BLACK = 0x1d / 255;
 
 type Mask = { canvas: HTMLCanvasElement; scale: number; order: number };
 type Entry = { geometry: Geometry2d; rotation: number; scale: number; order: number; mask?: Mask };
@@ -16,7 +17,7 @@ export function printsWhileEditing(shape: TLShape) {
     return shape.type !== "note";
 }
 
-function inked(image: HTMLImageElement) {
+function inked(image: HTMLImageElement, opacity: number) {
     const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
@@ -26,7 +27,7 @@ function inked(image: HTMLImageElement) {
     const { data } = pixels;
     for (let i = 0; i < data.length; i += 4) {
         const light = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
-        data[i + 3] = data[i + 3] * (1 - light);
+        data[i + 3] = (data[i + 3] / opacity) * Math.min(1, (1 - light) / (1 - BLACK));
         data[i] = 255;
         data[i + 1] = 0;
         data[i + 2] = 0;
@@ -81,6 +82,7 @@ export class ShapeMasks {
     }
 
     private async render(id: TLShapeId, entry: Entry) {
+        const opacity = this.editor.getShape(id)?.opacity ?? 1;
         const result = await this.editor.getSvgString([id], {
             scale: entry.scale,
             background: false,
@@ -93,7 +95,7 @@ export class ShapeMasks {
         await image.decode();
         const latest = this.entries.get(id);
         if (!latest || !image.naturalWidth || entry.order < (latest.mask?.order ?? 0)) return;
-        latest.mask = { canvas: inked(image), scale: entry.scale, order: entry.order };
+        latest.mask = { canvas: inked(image, opacity), scale: entry.scale, order: entry.order };
         this.drawn.update((count) => count + 1);
     }
 }

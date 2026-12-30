@@ -37,9 +37,9 @@ function Colours() {
         <div className="relative">
             <motion.div
                 inert={!!ink}
-                className="overflow-clip"
+                className="overflow-clip opacity-(--shown)"
                 initial={false}
-                animate={{ height: ink ? 40 : "auto", opacity: ink ? 0 : 1 }}
+                animate={{ height: ink ? 40 : "auto", "--shown": ink ? 0 : 1 }}
                 transition={{ ...SNAP, bounce: 0 }}
             >
                 <StylePanelColorPicker />
